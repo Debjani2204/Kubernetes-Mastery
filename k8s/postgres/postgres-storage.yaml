@@ -1,0 +1,38 @@
+# PersistentVolume for PostgreSQL development storage.
+#
+# This storage uses the EC2 node's local filesystem.
+# It is suitable for the current single-node development cluster.
+#
+# This is NOT production-grade database storage.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: postgresql-pv
+spec:
+  # Storage capacity allocated to PostgreSQL.
+  capacity:
+    storage: 5Gi
+  # The volume can be mounted read/write by one node.
+  accessModes:
+    - ReadWriteOnce
+  # Keep the volume after the PVC is deleted.
+  persistentVolumeReclaimPolicy: Retain
+  # EC2 local filesystem storage.
+  hostPath:
+    path: /var/lib/kubernetes-mastery/postgresql
+    type: Directory
+---
+# PersistentVolumeClaim used by the PostgreSQL Pod.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgresql-pvc
+  namespace: kubernetes-mastery
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+  # Bind this PVC to the PostgreSQL PersistentVolume.
+  volumeName: postgresql-pv
